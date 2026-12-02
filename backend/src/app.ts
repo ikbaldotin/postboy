@@ -1,0 +1,22 @@
+import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import env from "./config/env.js";
+import { pinoHttp } from "pino-http";
+import logger from "./config/logger.js";
+import { errorHandler } from "./middleware/error.middleware.js";
+const app = express();
+app.use(helmet());
+app.use(
+  cors({
+    origin: env.CORS_ORIGIN,
+    credentials: true,
+  }),
+);
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(pinoHttp({ logger }));
+
+app.use(errorHandler);
+
+export default app;
