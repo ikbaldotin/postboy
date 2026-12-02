@@ -8,6 +8,7 @@ const envSchema = z.object({
     .enum(["development", "production", "test"])
     .default("development"),
   CORS_ORIGIN: z.url(),
+  SESSION_TTL_DAYS: z.coerce.number(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
