@@ -12,13 +12,15 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(uuid()) @db.Uuid
-  name      String
-  email     String    @unique
-  password  String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  sessions  Session[]
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String
+  email       String            @unique
+  password    String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  sessions    Session[]
+  workspaces  Workspace[]
+  memberships WorkspaceMember[]
 
   @@map("users")
 }
@@ -36,4 +38,39 @@ model Session {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("sessions")
+}
+
+model Workspace {
+  id               String            @id @default(uuid()) @db.Uuid
+  ownerId          String            @db.Uuid
+  name             String            @unique
+  description      String?
+  owner            User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  workspaceMembers WorkspaceMember[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([ownerId])
+  @@map("workspaces")
+}
+
+enum MEMBER_ROLE {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model WorkspaceMember {
+  id          String      @id @default(uuid()) @db.Uuid
+  role        MEMBER_ROLE @default(MEMBER)
+  userId      String      @db.Uuid
+  workspaceId String      @db.Uuid
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace   @relation(fields: [workspaceId], onDelete: Cascade, references: [id])
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("workspace_members")
 }
