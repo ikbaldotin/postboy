@@ -7,6 +7,7 @@ import logger from "./config/logger.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import authRouter from "./routers/auth.route.js";
 import workspaceRouter from "./routers/workspace.route.js";
+import workspaceMembershipRouter from "./routers/workspace-membership.routes.js";
 const app = express();
 app.use(helmet());
 app.use(
@@ -20,6 +21,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(pinoHttp({ logger }));
 app.use("/api/auth", authRouter);
 app.use("/api/workspace", workspaceRouter);
+app.use("/api/workspace-membership", workspaceMembershipRouter);
 app.use(errorHandler);
 
 export default app;

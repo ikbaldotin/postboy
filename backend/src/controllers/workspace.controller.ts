@@ -16,6 +16,7 @@ export const createWorkspace = async (
   try {
     const userId = req.userId as string;
     const data = workspaceSchema.parse(req.body);
+
     const result = await creatWorkspaceService(userId, data);
     res.status(201).json({
       message: "Workspace created successfully",

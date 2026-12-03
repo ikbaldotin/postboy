@@ -12,15 +12,17 @@ datasource db {
 }
 
 model User {
-  id          String            @id @default(uuid()) @db.Uuid
-  name        String
-  email       String            @unique
-  password    String
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  sessions    Session[]
-  workspaces  Workspace[]
-  memberships WorkspaceMember[]
+  id                  String            @id @default(uuid()) @db.Uuid
+  name                String
+  email               String            @unique
+  password            String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  sessions            Session[]
+  workspaces          Workspace[]
+  memberships         WorkspaceMember[]
+  sentInvitations     Invitation[]      @relation("InvitationSender")
+  receivedInvitations Invitation[]      @relation("InvitationRecipient")
 
   @@map("users")
 }
@@ -43,13 +45,15 @@ model Session {
 model Workspace {
   id               String            @id @default(uuid()) @db.Uuid
   ownerId          String            @db.Uuid
-  name             String            @unique
+  name             String
   description      String?
   owner            User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   workspaceMembers WorkspaceMember[]
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
+  invitations      Invitation[]
 
+  @@unique([ownerId, name])
   @@index([ownerId])
   @@map("workspaces")
 }
@@ -73,4 +77,35 @@ model WorkspaceMember {
   @@unique([userId, workspaceId])
   @@index([workspaceId])
   @@map("workspace_members")
+}
+
+enum INVITATION_STATUS {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+model Invitation {
+  id          String            @id @default(uuid()) @db.Uuid
+  workspaceId String            @db.Uuid
+  invitedById String            @db.Uuid
+  inviteeId   String?           @db.Uuid
+  email       String
+  role        MEMBER_ROLE       @default(MEMBER)
+  status      INVITATION_STATUS @default(PENDING)
+  tokenHash   String            @unique
+  expiresAt   DateTime
+  respondedAt DateTime?
+  invitedBy   User              @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+  invitee     User?             @relation("InvitationRecipient", fields: [inviteeId], references: [id], onDelete: SetNull)
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([workspaceId, status])
+  @@index([email, status])
+  @@index([expiresAt])
+  @@map("invitations")
 }

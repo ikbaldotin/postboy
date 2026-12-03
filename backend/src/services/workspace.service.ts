@@ -8,7 +8,10 @@ export const creatWorkspaceService = async (
 ) => {
   const existingWorkspace = await prisma.workspace.findUnique({
     where: {
-      name: data.name,
+      ownerId_name: {
+        ownerId: userId,
+        name: data.name,
+      },
     },
   });
   if (existingWorkspace) {
