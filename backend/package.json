@@ -13,7 +13,8 @@
     "db:validate": "prisma validate",
     "db:format": "prisma format",
     "format": "prettier --write \"src/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\""
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "test": "npm run typecheck && npm run format:check "
   },
   "keywords": [],
   "author": "",

@@ -9,10 +9,18 @@ import {
 import isAuth from "../middleware/auth.middleware.js";
 const collectionRouter = express.Router();
 
-collectionRouter.post("/create", isAuth, createCollection);
-collectionRouter.get("/get", isAuth, getCollections);
-collectionRouter.get("/get/:collectionId", isAuth, getCollectionById);
-collectionRouter.patch("/update/:collectionId", isAuth, updateCollection);
+collectionRouter.post("/create/:workspaceId", isAuth, createCollection);
+collectionRouter.get("/get/:workspaceId", isAuth, getCollections);
+collectionRouter.get(
+  "/get/:workspaceId/collectionId/:collectionId",
+  isAuth,
+  getCollectionById,
+);
+collectionRouter.patch(
+  "/update/:workspaceId/collectionId/:collectionId",
+  isAuth,
+  updateCollection,
+);
 collectionRouter.delete("/delete/:collectionId", isAuth, deleteCollection);
 
 export default collectionRouter;
