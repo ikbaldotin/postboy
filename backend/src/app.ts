@@ -9,6 +9,7 @@ import authRouter from "./routers/auth.route.js";
 import workspaceRouter from "./routers/workspace.route.js";
 import workspaceMembershipRouter from "./routers/workspace-membership.routes.js";
 import collectionRouter from "./routers/collection.route.js";
+import requestRouter from "./routers/request.route.js";
 const app = express();
 app.use(helmet());
 app.use(
@@ -24,6 +25,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/workspace", workspaceRouter);
 app.use("/api/workspace-membership", workspaceMembershipRouter);
 app.use("/api/collection", collectionRouter);
+app.use("/api/request", requestRouter);
 app.use(errorHandler);
 
 export default app;
